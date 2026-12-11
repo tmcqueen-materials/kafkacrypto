@@ -127,7 +127,7 @@ class PasswordROT(object):
     print("Deriving root key with:")
     print("  opsl = ", self._ops)
     print("  meml = ", self._mem)
-    print("  salt = ", hexlify(self._salt))
+    # Do not print salt in case script output (but not input) is saved offline, to avoid faster ROT password bruteforcing through use of the salt.
     if keytype == 1:
       self._seed = pysodium.crypto_pwhash_scryptsalsa208sha256(pysodium.crypto_sign_SEEDBYTES, password, self._salt, opslimit=self._ops, memlimit=self._mem)
       self._pk, self._sk = pysodium.crypto_sign_seed_keypair(self._seed)
