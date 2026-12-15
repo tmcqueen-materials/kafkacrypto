@@ -4,7 +4,7 @@ from kafkacrypto.utils import msgpack_default_pack
 import pysodium
 import msgpack
 import logging
-from os import path, open as os_open
+from os import path, open as os_open, fsync as os_fsync
 
 class Ratchet(KeyGenerator):
   """Class utilizing file-backed storage to provide a ratcheting key generator.
@@ -66,6 +66,9 @@ class Ratchet(KeyGenerator):
     self.__file.write(msgpack.packb([self.__keyidx+1,newkey], default=msgpack_default_pack, use_bin_type=True))
     self.__file.flush()
     self.__file.truncate()
+    # Force to permanence if fsync is available for it
+    if hasattr(self.__file, 'fileno') and callable(getattr(self.__file, 'fileno')):
+      os_fsync(self.__file.fileno())
     self.__file.seek(0,0)
 
   def get_key_value_generators(self, topic, node=None):
